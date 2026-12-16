@@ -1,3 +1,9 @@
 node_modules
 .env
 secrets.json
+
+
+# Added by cargo
+
+/target
+Cargo.lock
