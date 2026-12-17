@@ -1,43 +1,5 @@
 use poise::serenity_prelude as serenity;
-use crate::lib;
-
-// const ALL_COMMANDS = [
-// {
-//   name: 'schedule_match',
-//   description: 'Schedules a faceit match by URL',
-//   type: 1,
-// },
-
-// {
-//   name: 'update_match',
-//   type: 3
-// },
-
-// {
-//   name: 'update_all_matches',
-//   description: 'Update all matches in #match-schedule',
-//   type: 1
-// },
-
-// {
-//   name: 'faceit_stats',
-//   description: 'Display a user\'s stats',
-//   type: 1,
-// },
-
-// {
-//   name: 'add_team',
-//   description: "Add a team to the list",
-//   type: 1
-// },
-
-// {
-//   name: 'ping',
-//   description: "Responds with 'Pong'",
-//   type: 1
-// }]
-
-
+use crate::{Context, Error};
 /// Description of the command here
 ///
 /// Here you can explain how the command \
@@ -55,25 +17,34 @@ use crate::lib;
 
 #[poise::command(slash_command, prefix_command)]
 pub async fn faceit_stats(
-    ctx: lib::Context<'_>,
-    #[description = "Selected user"] user: Option<serenity::User>
-) -> Result<(), lib::Error> {
-    let u = user.as_ref().unwrap_or_else(|| ctx.author());
-    
-    let body = reqwest::get("https://www.rust-lang.org")
-    .await?
-    .text()
-    .await?;
-    ctx.say(body).await?;
+    ctx: Context<'_>,
+    #[description = "Selected user"] user: String
+) -> Result<(), Error> {
+    use egg_bot::faceit_api::{FaceitClient, FaceitProvider};
+    let faceit_token = std::env::var("FACEIT_CLIENT").expect("missing FACEIT_CLIENT");
+    let api = FaceitClient::new("https://open.faceit.com/data/v4/", &faceit_token);
+    let faceit_response = api
+        .get_player(&user)
+        .await?;
+    let faceit_user = faceit_response
+        .items
+        .first()
+        .ok_or("No users returned from Faceit API")?;
+    ctx.say(format!("{}'s account grabbed successfully", faceit_user.nickname)).await?;
+    // if let Some(faceit_user) = faceit_response.items.first() {
+    //     ctx.say(format!("{} account grabbed successfully", faceit_user.nickname)).await?;
+    // } else {
+
+    // }
     Ok(())
 }
 
 /// Displays your or another user's account creation date
 #[poise::command(slash_command, prefix_command)]
 pub async fn age(
-    ctx: lib::Context<'_>,
+    ctx: Context<'_>,
     #[description = "Selected user"] user: Option<serenity::User>,
-) -> Result<(), lib::Error> {
+) -> Result<(), Error> {
     let u = user.as_ref().unwrap_or_else(|| ctx.author());
     let response = format!("{}'s account was created at {}", u.name, u.created_at());
     ctx.say(response).await?;
