@@ -1,21 +1,31 @@
-use axum::{Json, Router, response::IntoResponse, routing::get};
-use serde_json::json;
+use poise::serenity_prelude as serenity;
+// struct Data {} // User data, which is stored and accessible in all command invocations
+// type Error = Box<dyn std::error::Error + Send + Sync>;
+// type Context<'a> = poise::Context<'a, Data, Error>;
+mod lib;
+mod commands;
 
 #[tokio::main]
 async fn main() {
-    // build our application with a single route
-    let app = Router::new().route("/api", get(hello_world));
+    dotenvy::dotenv().ok();
+    let token = std::env::var("DISCORD_TOKEN").expect("missing DISCORD_TOKEN");
+    let intents = serenity::GatewayIntents::non_privileged();
 
-    // listen globally on port 3000
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
-    println!("Server started successfully at 0.0.0.0:3000");
-    axum::serve(listener, app).await.unwrap();
-}
+    let framework = poise::Framework::builder()
+        .options(poise::FrameworkOptions {
+            commands: vec![commands::age()],
+            ..Default::default()
+        })
+        .setup(|ctx, _ready, framework| {
+            Box::pin(async move {
+                poise::builtins::register_globally(ctx, &framework.options().commands).await?;
+                Ok(lib::Data {})
+            })
+        })
+        .build();
 
-async fn hello_world() -> impl IntoResponse {
-    let json_response = json!({
-        "status": "ok",
-        "message": "Hello, World!"
-    });
-    Json(json_response)
+    let client = serenity::ClientBuilder::new(token, intents)
+        .framework(framework)
+        .await;
+    client.unwrap().start().await.unwrap();
 }

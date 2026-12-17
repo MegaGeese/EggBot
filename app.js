@@ -33,7 +33,6 @@ const PORT = process.env.PORT || 3000;
 // Parse request body and verifies incoming requests using discord-interactions package
 app.use(express.json({ verify: VerifyDiscordRequest(secrets.PUBLIC_KEY) }));
 
-// app.get('/', (req, res) => res.send('Hello World'));
 
 // Interactions endpoint URL where Discord will send HTTP requests
 app.post("/interactions", async function (req, res) {
