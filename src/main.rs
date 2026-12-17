@@ -23,9 +23,10 @@ async fn main() {
             })
         })
         .build();
-
     let client = serenity::ClientBuilder::new(token, intents)
         .framework(framework)
         .await;
-    client.unwrap().start().await.unwrap();
+    client.unwrap()
+        .start()
+        .await.unwrap();
 }
