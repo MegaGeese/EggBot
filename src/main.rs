@@ -13,7 +13,10 @@ async fn main() {
 
     let framework = poise::Framework::builder()
         .options(poise::FrameworkOptions {
-            commands: vec![commands::age()],
+            commands: vec![
+                commands::age(), 
+                commands::faceit_stats()
+            ],
             ..Default::default()
         })
         .setup(|ctx, _ready, framework| {
